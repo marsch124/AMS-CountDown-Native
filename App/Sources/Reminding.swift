@@ -25,6 +25,8 @@ final class Reminding: ObservableObject {
     private weak var nav: Nav?
     static let badgeDays = 30
     private let shower = NoticeShower()
+    /// The question about notices is on the screen.
+    private var asking = false
 
     init() {
         off = Store.isDemo || Store.isUITesting
@@ -100,20 +102,29 @@ final class Reminding: ObservableObject {
         let today = Day.today
         let center = UNUserNotificationCenter.current()
         guard noticesOn || badgeOn else {
-            center.removeAllPendingNotificationRequests()
-            center.setBadgeCount(0) { _ in }
+            hand([], number: 0)
             return
         }
         // Allowed once, taken away later in the device's Settings: the switches say so instead of staying on for nothing.
         Task { @MainActor [weak self] in
             let status = await center.notificationSettings().authorizationStatus
             if status == .authorized, self?.problem != nil { self?.problem = nil }
-            guard let self, status == .denied, self.noticesOn || self.badgeOn else { return }
+            guard let self, self.noticesOn || self.badgeOn else { return }
+            // Never asked on this device (its settings came from a backup, say): ask now, or say that nothing comes.
+            if status == .notDetermined {
+                guard !self.asking else { return }
+                self.asking = true
+                let granted = await self.allowed("Notices are")
+                self.asking = false
+                if granted { self.refresh(); return }
+                // No answer given: `allowed` has said so. A clear "no" goes on below: the switches go off.
+                guard await center.notificationSettings().authorizationStatus == .denied else { return }
+            } else if status != .denied { return }
             self.noticesOn = false; self.badgeOn = false
             self.defaults.set(false, forKey: "noticesOn"); self.defaults.set(false, forKey: "badgeOn")
             self.problem = "Notifications are no longer allowed for AMS CountDown on this \(Device.word), so notices and the number on the icon are switched off here. Allow them in the \(Device.word)'s Settings, then switch them on again."
         }
-        center.removeAllPendingNotificationRequests()
+        var requests: [UNNotificationRequest] = []
         let cal = Calendar.current
         func add(_ id: String, day: String, hour: Int, second: Int, _ fill: (UNMutableNotificationContent) -> Void) {
             guard let d = Day.date(day) else { return }
@@ -122,10 +133,7 @@ final class Reminding: ObservableObject {
             guard let when = cal.date(from: at), when > Date() else { return }
             let content = UNMutableNotificationContent()
             fill(content)
-            center.add(UNNotificationRequest(identifier: id, content: content, trigger: UNCalendarNotificationTrigger(dateMatching: at, repeats: false))) { [weak self] error in
-                guard error != nil else { return }
-                Task { @MainActor in self?.problem = "A notice could not be set on this \(Device.word)." }
-            }
+            requests.append(UNNotificationRequest(identifier: id, content: content, trigger: UNCalendarNotificationTrigger(dateMatching: at, repeats: false)))
         }
         if noticesOn {
             let plan = Notices.plan(data, today: today)
@@ -137,21 +145,52 @@ final class Reminding: ObservableObject {
             }
         }
         if badgeOn {
-            center.setBadgeCount(Reminding.badgeNumber(data, on: today)) { _ in }
             // A silent notice just after each of the next midnights carries the new number.
             for i in 1...Reminding.badgeDays {
                 guard let day = Day.adding(today, days: i) else { continue }
                 add("badge-\(day)", day: day, hour: 0, second: 5) { c in c.badge = NSNumber(value: Reminding.badgeNumber(data, on: day)) }
             }
-        } else {
-            center.setBadgeCount(0) { _ in }
+        }
+        hand(requests, number: badgeOn ? Reminding.badgeNumber(data, on: today) : 0)
+    }
+
+    /// One change after the other, and never on the screen's thread: taking a waiting notice away WAITS for the
+    /// system's notification service, and the app would stand still as long as that is slow.
+    private static let line = DispatchQueue(label: "com.schabbauer.AMSCountDown.notices", qos: .utility)
+
+    /// Makes the waiting notices equal to `requests` and sets the icon's number. A notice that stays is only
+    /// replaced (same id), never taken away first: an app closed half-way loses nothing.
+    private func hand(_ requests: [UNNotificationRequest], number: Int) {
+        Reminding.line.async { [weak self] in
+            let center = UNUserNotificationCenter.current()
+            let answered = DispatchSemaphore(value: 0)
+            var waiting: [String] = []
+            center.getPendingNotificationRequests { waiting = $0.map(\.identifier); answered.signal() }
+            // No answer within 10 seconds: nothing is taken away this time, but the notices are still set.
+            if answered.wait(timeout: .now() + 10) == .success {
+                let keep = Set(requests.map(\.identifier))
+                let old = waiting.filter { !keep.contains($0) }
+                if !old.isEmpty { center.removePendingNotificationRequests(withIdentifiers: old) }
+            }
+            for request in requests {
+                center.add(request) { error in
+                    // Not allowed any more: `refresh` says that in its own words.
+                    guard let error, (error as? UNError)?.code != .notificationsNotAllowed else { return }
+                    Task { @MainActor in self?.problem = "A notice could not be set on this \(Device.word)." }
+                }
+            }
+            center.setBadgeCount(number) { _ in }
         }
     }
 }
 
 /// A notice that comes due while the app is in front is still shown (the Mac window is often open).
 final class NoticeShower: NSObject, UNUserNotificationCenterDelegate {
-    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
-        notification.request.content.title.isEmpty ? [.badge] : [.banner, .list, .sound, .badge]
+    /// 🚨 Keep the form WITH a completion handler, answered on the screen's thread: the `async` form may answer from
+    /// another thread, and iOS stops the app for that.
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        let how: UNNotificationPresentationOptions = notification.request.content.title.isEmpty ? [.badge] : [.banner, .list, .sound, .badge]
+        DispatchQueue.main.async { completionHandler(how) }
     }
 }

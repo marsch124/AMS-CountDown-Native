@@ -13,6 +13,12 @@ public struct ChangeEntry: Sendable, Equatable, Identifiable {
 
 public enum ChangeLog {
     public static let entries: [ChangeEntry] = [
+        ChangeEntry(version: "0.1.1", date: "26 Dec 2026", new: [], changed: [], fixed: [
+            "Notices: one that came while the app was open could stop the app. Now it cannot.",
+            "Notices: with notices or the number on the icon switched on, the app could stand still at the start while the device was slow to answer. Now the screen never waits for that.",
+            "Notices: at every change all waiting notices were taken away and then set again, so closing the app at that moment could lose them. Now only those no longer needed go; the others stay in place.",
+            "Notices: switched on here, but this device had never been asked to allow them (a new device set up from a backup, say): nothing came and nothing told you. Now the app asks, and says so if no notice can come.",
+        ]),
         ChangeEntry(version: "0.1", date: "26 Dec 2026", new: [
             "The first version as a real app for iPhone, iPad and Mac. It does what the web CountDown 1.11 did, and your countdowns from there come across.",
             "The first screen is a list of cards: each countdown with its picture, its name, its day and the days to go, in its own colour.",

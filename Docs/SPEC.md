@@ -53,3 +53,8 @@ The list in `Guide.swift` (`Guide.signs`) is the single source: colour, arrows d
 
 ## 10 Not in 0.1
 Menu bar item, widgets, calendar entries, How-it-works pictures (after 31 Dec 2026).
+
+## 11 Notices made safe (0.1.1)
+- `Reminding.hand`: reading, removing and adding waiting notices and setting the icon's number run on one serial background queue, never on the main thread. Waiting notices no longer wanted are removed; wanted ones are added under the same id, which replaces. The list of waiting notices is waited for at most 10 seconds; without it nothing is removed, the wanted ones are still added.
+- `Reminding.refresh` with a switch on and permission never asked for: the system's question comes once. Allowed: everything is set again. Refused: the switches go off with the usual line. No answer: a line says that notices are not allowed.
+- `willPresent` has the completion-handler form, answered on the main thread. A tap on a notice only opens the app, as before.

@@ -1,0 +1,5 @@
+AMS CountDown 0.1.1: notices made safe. Nothing else changed.
+
+1. Settings: Notices on this device is still as you left it.
+2. On a milestone day, leave the app open at 9 in the morning: the notice shows and the app goes on as normal.
+3. With "Days on the app's icon" on: the number is still right.
