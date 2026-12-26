@@ -43,6 +43,8 @@ public enum DataGuard {
             out[keyPath: path] = list
         }
         go(\.countdowns)
+        // The copy's order holds too: its own stamp is set, or a newer order elsewhere would win it back.
+        for i in out.countdowns.indices { out.countdowns[i].orderAt = now }
         let both = CountDownData.merged(current, copy)
         out.unreadableCountdowns = both.unreadableCountdowns
         out.format = max(copy.format, current.format)

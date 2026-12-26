@@ -49,7 +49,7 @@ final class Reminding: ObservableObject {
             .sink { [weak self] in Task { @MainActor in self?.refresh() } }
     }
     func cameToFront() { refresh() }
-    func closeOffer() { offerClosed = true; defaults.set(true, forKey: "noticeOfferClosed") }
+    func closeOffer() { problem = nil; offerClosed = true; defaults.set(true, forKey: "noticeOfferClosed") }
 
     private func allowed(_ what: String) async -> Bool {
         let granted = (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])) ?? false
@@ -62,7 +62,10 @@ final class Reminding: ObservableObject {
     func setNotices(_ on: Bool) async {
         problem = nil
         guard !off else { noticesOn = on; if on { closeOffer() }; return }
-        if on, !(await allowed("Notices are")) { return }
+        if on, !(await allowed("Notices are")) {
+            if noticesOn { noticesOn = false; defaults.set(false, forKey: "noticesOn"); refresh() }
+            return
+        }
         noticesOn = on
         defaults.set(on, forKey: "noticesOn")
         if on { closeOffer() }
@@ -92,6 +95,8 @@ final class Reminding: ObservableObject {
     func refresh() {
         guard !off, let store, store.hasReadSharedFile || store.fileState == .ready else { return }
         let data = store.data
+        // Nothing here yet and iCloud silent: the notices that wait stay as they are.
+        if data.live.isEmpty, !store.cloudAnswered { return }
         let today = Day.today
         let center = UNUserNotificationCenter.current()
         guard noticesOn || badgeOn else {
@@ -102,6 +107,7 @@ final class Reminding: ObservableObject {
         // Allowed once, taken away later in the device's Settings: the switches say so instead of staying on for nothing.
         Task { @MainActor [weak self] in
             let status = await center.notificationSettings().authorizationStatus
+            if status == .authorized, self?.problem != nil { self?.problem = nil }
             guard let self, status == .denied, self.noticesOn || self.badgeOn else { return }
             self.noticesOn = false; self.badgeOn = false
             self.defaults.set(false, forKey: "noticesOn"); self.defaults.set(false, forKey: "badgeOn")

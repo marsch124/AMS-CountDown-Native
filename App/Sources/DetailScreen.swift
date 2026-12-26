@@ -27,6 +27,10 @@ struct DetailScreen: View {
                         case .arrived(let since): arrived(since)
                         }
                         buttons(c)
+                        if let problem = reminding.problem {
+                            Text(problem).font(.footnote.weight(.semibold)).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                                .accessibilityIdentifier("detail-notices-problem")
+                        }
                     }
                     .foregroundStyle(.white)
                     .padding(.horizontal, 12).padding(.top, 6).padding(.bottom, 14)
@@ -104,7 +108,7 @@ struct DetailScreen: View {
             fact("sofa.fill", Count.grouped(ww.weekends), ww.weekends == 1 ? "weekend" : "weekends", "detail-weekends")
         }
         if c.vacation > 0 {
-            pill("only \(Count.grouped(max(0, ww.work - c.vacation))) real work days (\(c.vacation) days off taken away)")
+            pill("only \(Count.grouped(max(0, ww.work - c.vacation))) real work \(max(0, ww.work - c.vacation) == 1 ? "day" : "days") (\(c.vacation) \(c.vacation == 1 ? "day" : "days") off taken away)")
                 .accessibilityIdentifier("detail-real-work")
         }
         Dots(total: wait.dots, passed: wait.passed).padding(.top, 6)
@@ -119,8 +123,8 @@ struct DetailScreen: View {
         pill(Count.spoken(from: c.day, to: nav.today)).accessibilityIdentifier("detail-spoken")
         HStack(spacing: 6) {
             fact("calendar", Count.grouped(since / 7), since / 7 == 1 ? "full week" : "full weeks", "detail-weeks")
-            fact("moon.fill", Count.grouped(Count.months(from: c.day, to: nav.today)), "months", "detail-months")
-            fact("gift.fill", Count.toAnniversary(c.day, today: nav.today).map(Count.grouped) ?? "–", "days to the anniversary", "detail-anniversary")
+            fact("moon.fill", Count.grouped(Count.months(from: c.day, to: nav.today)), Count.months(from: c.day, to: nav.today) == 1 ? "month" : "months", "detail-months")
+            fact("gift.fill", Count.toAnniversary(c.day, today: nav.today).map(Count.grouped) ?? "–", Count.toAnniversary(c.day, today: nav.today) == 1 ? "day to the anniversary" : "days to the anniversary", "detail-anniversary")
         }
         nextLine(c)
     }

@@ -6,6 +6,7 @@ struct EditSheet: View {
     let id: String?
     @EnvironmentObject private var store: Store
     @EnvironmentObject private var nav: Nav
+    @EnvironmentObject private var reminding: Reminding
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var scheme
 
@@ -89,6 +90,10 @@ struct EditSheet: View {
                     row("bell.fill", "Notices at milestones and on the day", colour: Theme.reminders) {
                         Toggle("", isOn: $notify).labelsHidden().toggleStyle(.switch).tint(Theme.reminders).accessibilityIdentifier("edit-notify")
                     }
+                }
+                if notify, !reminding.noticesOn {
+                    Text("Notices are off on this \(Device.word). Switch them on in Settings, or with the bell on the countdown.")
+                        .font(.footnote).foregroundStyle(.secondary).padding(.horizontal, 4).fixedSize(horizontal: false, vertical: true)
                 }
                 if id != nil {
                     Button { askRemove = true } label: { Label("Remove this countdown", systemImage: "trash.fill") }

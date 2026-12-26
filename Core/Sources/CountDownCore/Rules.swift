@@ -328,7 +328,9 @@ public enum WebImport {
         var out = Result(new: [], already: 0, skipped: 0)
         var order = Count.nextOrder(in: data)
         for item in items {
-            guard let day = item["date"] as? String, Day.date(day) != nil else { out.skipped += 1; continue }
+            // A day more than a hundred years off is a slip of the hand (and the pickers do not hold it).
+            guard let day = item["date"] as? String, Day.date(day) != nil,
+                  let year = Int(day.prefix(4)), let thisYear = Int(today.prefix(4)), abs(year - thisYear) < 100 else { out.skipped += 1; continue }
             let webID = (item["id"] as? String) ?? day
             let id = "web-" + webID
             if have.contains(id) || out.new.contains(where: { $0.id == id }) { out.already += 1; continue }
