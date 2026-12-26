@@ -1,0 +1,11 @@
+AMS CountDown 0.1 — the first version as a real app (iPhone, iPad, Mac).
+
+1. Your countdowns from the web app should already be there. If one is missing: in the web app "Export my data", then here Settings > "Bring in from the web app".
+2. Tap a card. Tap the big number: days, sleeps, weeks, per cent.
+3. "Change": name, day, colour, picture (search for one), "Waiting since", days off. Cancel or Save.
+4. "Add a countdown" — try one that counts up from a day that has been.
+5. Hold a card and drag it to change the order. On iPad and Mac the list is on the left, the countdown on the right.
+6. Settings: switch on Notices on ONE device (9 in the morning at each milestone and on the day), and "Days on the app's icon" if you like.
+7. Share sends a picture of a countdown.
+
+Not checked by me: a notice really arriving, the number on the icon turning at midnight, dragging cards on the Mac, Share on a real device, and iCloud between two real devices.
