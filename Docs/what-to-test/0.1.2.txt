@@ -1,0 +1,4 @@
+AMS CountDown 0.1.2: other apps can open it.
+
+1. iPhone, in Walk Through 0.6.4: the Board, the CountDown tile. This app opens, not the web page.
+2. Walk Through, Settings, Test all links: CountDown says "Opens".

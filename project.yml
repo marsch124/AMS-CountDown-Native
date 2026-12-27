@@ -14,8 +14,8 @@ settings:
     CODE_SIGN_STYLE: Automatic
     SWIFT_VERSION: "5.0"
     # The version lives here only; the Info.plist reads it from these two.
-    MARKETING_VERSION: "0.1.1"
-    CURRENT_PROJECT_VERSION: "2"
+    MARKETING_VERSION: "0.1.2"
+    CURRENT_PROJECT_VERSION: "3"
 packages:
   CountDownCore:
     path: Core
@@ -70,6 +70,11 @@ targets:
         # A Mac category — a wrong one makes the Mac TestFlight install fail.
         LSApplicationCategoryType: public.app-category.utilities
         ITSAppUsesNonExemptEncryption: false
+        # Other apps (AMS Walk Through) open CountDown with amscountdown://
+        CFBundleURLTypes:
+          - CFBundleURLName: com.schabbauer.AMSCountDown
+            CFBundleURLSchemes: [amscountdown]
+            CFBundleTypeRole: Viewer
         UIApplicationSupportsIndirectInputEvents: true
         UIFileSharingEnabled: false
         UILaunchScreen:

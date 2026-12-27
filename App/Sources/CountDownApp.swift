@@ -13,7 +13,11 @@ struct CountDownApp: App {
             RootView()
                 .environmentObject(store).environmentObject(nav).environmentObject(reminding)
                 .modifier(TestLook())
+                // amscountdown:// only brings the app to the front, on the page it is on: an open page with Save stays.
+                .onOpenURL { _ in }
                 #if os(macOS)
+                // The link comes to the window that is there; without this the Mac opens a second one.
+                .handlesExternalEvents(preferring: ["*"], allowing: ["*"])
                 .frame(minWidth: 420, minHeight: 600)
                 #endif
         }

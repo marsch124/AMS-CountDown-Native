@@ -58,3 +58,6 @@ Menu bar item, widgets, calendar entries, How-it-works pictures (after 31 Dec 20
 - `Reminding.hand`: reading, removing and adding waiting notices and setting the icon's number run on one serial background queue, never on the main thread. Waiting notices no longer wanted are removed; wanted ones are added under the same id, which replaces. The list of waiting notices is waited for at most 10 seconds; without it nothing is removed, the wanted ones are still added.
 - `Reminding.refresh` with a switch on and permission never asked for: the system's question comes once. Allowed: everything is set again. Refused: the switches go off with the usual line. No answer: a line says that notices are not allowed.
 - `willPresent` has the completion-handler form, answered on the main thread. A tap on a notice only opens the app, as before.
+
+## 12 The app's link (0.1.2)
+`amscountdown://` (project.yml, CFBundleURLTypes) opens the app or brings it to the front, on iPhone, iPad and Mac. Anything after the `//` is ignored: no page is chosen and nothing is changed, so an open page with Save stays as it is. On the Mac the link goes to the window that is already open. AMS Walk Through (0.6.4 and newer) uses it; without an answer it opens the web CountDown.

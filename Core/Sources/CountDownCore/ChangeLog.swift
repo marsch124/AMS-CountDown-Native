@@ -13,6 +13,9 @@ public struct ChangeEntry: Sendable, Equatable, Identifiable {
 
 public enum ChangeLog {
     public static let entries: [ChangeEntry] = [
+        ChangeEntry(version: "0.1.2", date: "27 Dec 2026", new: [
+            "CountDown has its own link, amscountdown://. Before: no other app could open it, and AMS Walk Through opened the old web page instead. Now: Walk Through 0.6.4 opens this app, on the page you left it on.",
+        ], changed: [], fixed: []),
         ChangeEntry(version: "0.1.1", date: "26 Dec 2026", new: [], changed: [], fixed: [
             "Notices: one that came while the app was open could stop the app. Now it cannot.",
             "Notices: with notices or the number on the icon switched on, the app could stand still at the start while the device was slow to answer. Now the screen never waits for that.",
