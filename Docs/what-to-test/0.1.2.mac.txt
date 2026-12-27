@@ -1,0 +1,4 @@
+AMS CountDown 0.1.2: other apps can open it.
+
+1. The app opens as before, with your countdowns.
+2. With its window open, a link to amscountdown:// brings that window to the front and opens no second one.
