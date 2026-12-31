@@ -61,3 +61,7 @@ Menu bar item, widgets, calendar entries, How-it-works pictures (after 31 Dec 20
 
 ## 12 The app's link (0.1.2)
 `amscountdown://` (project.yml, CFBundleURLTypes) opens the app or brings it to the front, on iPhone, iPad and Mac. Anything after the `//` is ignored: no page is chosen and nothing is changed, so an open page with Save stays as it is. On the Mac the link goes to the window that is already open. AMS Walk Through (0.6.4 and newer) uses it; without an answer it opens the web CountDown.
+
+## Boxes round every field (0.1.3)
+
+Both typed fields (name, days off) use `SeenFieldStyle` (`App/Sources/SeenBox.swift`): a filled box with a thin frame, the same on iPhone, iPad and Mac, day and night. The empty name box says "Name, e.g. Summer holiday".

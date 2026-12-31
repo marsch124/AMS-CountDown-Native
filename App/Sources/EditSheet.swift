@@ -34,7 +34,7 @@ struct EditSheet: View {
                     HStack(spacing: 8) {
                         Button { picking = true } label: { IconBadge(symbol: symbol, colour: tint, size: 46) }
                             .buttonStyle(.plain).accessibilityIdentifier("edit-symbol")
-                        TextField("Name", text: $name).font(.title3.weight(.semibold)).textFieldStyle(.plain)
+                        TextField("Name, e.g. Summer holiday", text: $name).font(.title3.weight(.semibold)).textFieldStyle(.seen)
                             .accessibilityIdentifier("edit-name")
                     }
                 }
@@ -79,7 +79,7 @@ struct EditSheet: View {
                             Divider()
                             row("beach.umbrella.fill", "Days off before the day", colour: Theme.work) {
                                 TextField("0", text: $vacation).numberPad().multilineTextAlignment(.trailing).frame(width: 70)
-                                    .textFieldStyle(.roundedBorder).accessibilityIdentifier("edit-vacation")
+                                    .textFieldStyle(.seen).accessibilityIdentifier("edit-vacation")
                             }
                         }
                     }

@@ -1,0 +1,4 @@
+AMS CountDown 0.1.3 (Mac): the fields to type in now have a box you can see. Nothing else changed.
+
+1. Press + for a new countdown: the name stands in a box with an example.
+2. Count down to a day ahead: "Days off before the day" is a box too.

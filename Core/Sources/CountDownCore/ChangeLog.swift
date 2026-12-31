@@ -13,6 +13,9 @@ public struct ChangeEntry: Sendable, Equatable, Identifiable {
 
 public enum ChangeLog {
     public static let entries: [ChangeEntry] = [
+        ChangeEntry(version: "0.1.3", date: "31 Dec 2026", new: [], changed: [], fixed: [
+            "The name of a countdown now stands in a box you can see, with an example in it, and so does the number of days off. Before: on the Mac the name field had no frame at all, so it was hard to see where to type.",
+        ]),
         ChangeEntry(version: "0.1.2", date: "27 Dec 2026", new: [
             "CountDown has its own link, amscountdown://. Before: no other app could open it, and AMS Walk Through opened the old web page instead. Now: Walk Through 0.6.4 opens this app, on the page you left it on.",
         ], changed: [], fixed: []),
